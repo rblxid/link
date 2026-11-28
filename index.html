@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,32 +8,52 @@
 </head>
 <body>
 
-<p>Mengalihkan ke Aplikasi Roblox atau Website Roblox...</p>
+<p id="status">Mengalihkan ke Aplikasi Roblox atau Website Roblox...</p>
 
 <script>
 const params = new URLSearchParams(location.search);
-const userId = params.get("id");
 
-if (!userId || !/^\d+$/.test(userId)) {
-    document.body.innerHTML = "User ID Roblox tidak valid";
+const type = params.get("type");
+const id = params.get("id");
+
+let appLink = "";
+let webLink = "";
+
+if (!id || !/^\d+$/.test(id)) {
+    document.getElementById("status").textContent =
+        "ID Roblox tidak valid";
+
 } else {
 
-    const appLink =
-        "roblox://navigation/profile_card?userId=" +
-        userId;
+switch (type) {
 
-    const webLink =
-        "https://www.roblox.com/id/users/" +
-        userId + "/profile";
+    // PROFIL
+    case "profile":
+        appLink =
+            `roblox://navigation/profile_card?userId=${id}`;
 
-    // Coba buka aplikasi Roblox
-    window.location.href = appLink;
+        webLink =
+            `https://www.roblox.com/users/${id}/profile`;
+        break;
 
-    // Jika masih di halaman ini setelah 5 detik,
-    // alihkan ke Roblox Website
-    setTimeout(() => {
-        window.location.replace(webLink);
-    }, 5000);
+    // ITEM AVATAR
+    case "item":
+        appLink =
+            `roblox://navigation/item_details?itemType=Asset&itemId=${id}`;
+
+        webLink =
+            `https://www.roblox.com/catalog/${id}`;
+        break;
+    }
+
+    if (appLink && webLink) {
+
+        window.location.href = appLink;
+
+        setTimeout(() => {
+            window.location.replace(webLink);
+        }, 5000);
+    }
 }
 </script>
 
