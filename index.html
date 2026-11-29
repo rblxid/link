@@ -57,11 +57,9 @@ function decryptID(code) {
     let value = 0n;
 
     for (const char of code) {
-
         value =
             value * BASE +
             BigInt(CHARSET.indexOf(char));
-
     }
 
     value = (value - KEY + MAX) % MAX;
@@ -79,6 +77,22 @@ let type = params.get("type");
 let id = params.get("id");
 
 const code = params.get("code");
+
+// =====================================
+// FORMAT SINGKAT
+// =====================================
+
+if (params.has("pr")) {
+
+    type = "profile";
+    id = params.get("pr");
+
+} else if (params.has("it")) {
+
+    type = "item";
+    id = params.get("it");
+
+}
 
 // =====================================
 // FORMAT KODE BARU
