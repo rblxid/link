@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,42 +7,175 @@
 </head>
 <body>
 
-<p id="status">Mengalihkan ke Aplikasi Roblox atau Website Roblox...</p>
+<p id="status">
+Mengalihkan ke Aplikasi Roblox atau Website Roblox...
+</p>
 
 <script>
+
+// =====================================
+// ENKRIPSI BASE62
+// =====================================
+
+const CHARSET =
+    "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+const BASE = 62n;
+const MAX = BASE ** 6n;
+const KEY = 987654321n;
+
+// ENKRIPSI
+function encryptID(id) {
+
+    const number = BigInt(id);
+
+    if (number < 0n || number >= MAX) {
+        throw new Error("ID melebihi kapasitas");
+    }
+
+    let value = (number + KEY) % MAX;
+    let result = "";
+
+    do {
+        result =
+            CHARSET[Number(value % BASE)] + result;
+
+        value /= BASE;
+
+    } while (value > 0n);
+
+    return result.padStart(6, "0");
+}
+
+// DEKRIPSI
+function decryptID(code) {
+
+    if (!/^[0-9a-zA-Z]{6}$/.test(code)) {
+        throw new Error("Kode tidak valid");
+    }
+
+    let value = 0n;
+
+    for (const char of code) {
+
+        value =
+            value * BASE +
+            BigInt(CHARSET.indexOf(char));
+
+    }
+
+    value = (value - KEY + MAX) % MAX;
+
+    return value.toString();
+}
+
+// =====================================
+// MEMBACA URL
+// =====================================
+
 const params = new URLSearchParams(location.search);
 
-const type = params.get("type");
-const id = params.get("id");
+let type = params.get("type");
+let id = params.get("id");
 
-let appLink = "";
-let webLink = "";
+const code = params.get("code");
 
-if (!id || !/^\d+$/.test(id)) {
+// =====================================
+// FORMAT KODE BARU
+// =====================================
+
+if (code) {
+
+    const match = code.match(
+        /^([a-z]{2})\.([0-9a-zA-Z]{6})$/
+    );
+
+    if (match) {
+
+        const codeType = match[1];
+        const codeID = match[2];
+
+        try {
+
+            id = decryptID(codeID);
+
+            switch (codeType) {
+
+                case "pr":
+                    type = "profile";
+                    break;
+
+                case "it":
+                    type = "item";
+                    break;
+
+                default:
+                    type = null;
+                    id = null;
+
+            }
+
+        } catch (error) {
+
+            type = null;
+            id = null;
+
+        }
+
+    } else {
+
+        type = null;
+        id = null;
+
+    }
+}
+
+// =====================================
+// VALIDASI URL
+// =====================================
+
+if (!type && !id && !code) {
+
+    window.location.replace(
+        "https://robloxindonesia.github.io/link"
+    );
+
+} else if (
+    !type ||
+    !id ||
+    !/^\d+$/.test(id)
+) {
+
     document.getElementById("status").textContent =
         "ID Roblox tidak valid";
 
 } else {
 
-switch (type) {
+    let appLink = "";
+    let webLink = "";
 
-    // PROFIL
-    case "profile":
-        appLink =
-            `roblox://navigation/profile_card?userId=${id}`;
+    switch (type) {
 
-        webLink =
-            `https://www.roblox.com/users/${id}/profile`;
-        break;
+        case "profile":
 
-    // ITEM AVATAR
-    case "item":
-        appLink =
-            `roblox://navigation/item_details?itemType=Asset&itemId=${id}`;
+            appLink =
+                `roblox://navigation/profile_card?userId=${id}`;
 
-        webLink =
-            `https://www.roblox.com/catalog/${id}`;
-        break;
+            webLink =
+                `https://www.roblox.com/users/${id}/profile`;
+
+            break;
+
+        case "item":
+
+            appLink =
+                `roblox://navigation/item_details?itemType=Asset&itemId=${id}`;
+
+            webLink =
+                `https://www.roblox.com/catalog/${id}`;
+
+            break;
+
     }
 
     if (appLink && webLink) {
@@ -51,11 +183,20 @@ switch (type) {
         window.location.href = appLink;
 
         setTimeout(() => {
-            window.location.replace(webLink);
-        }, 5000);
-    }
-}
-</script>
 
+            window.location.replace(webLink);
+
+        }, 5000);
+
+    } else {
+
+        document.getElementById("status").textContent =
+            "Jenis link Roblox tidak valid";
+
+    }
+
+}
+
+</script>
 </body>
 </html>
